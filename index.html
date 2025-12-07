@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MR INVISIBLE - Payment Gateway</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .payment-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(25, 25, 40, 0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #0f3460, #1a1a2e);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #e94560;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .scroll-container {
+            overflow-x: auto;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            scroll-behavior: smooth;
+            cursor: grab;
+        }
+        
+        .scroll-container:active {
+            cursor: grabbing;
+        }
+        
+        .scroll-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .scroll-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #e94560;
+            border-radius: 10px;
+        }
+        
+        .payment-card {
+            min-width: 300px;
+            background: linear-gradient(145deg, #0f3460, #1a1a2e);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .payment-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .payment-title {
+            text-align: center;
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #e94560;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .payment-title i {
+            font-size: 24px;
+        }
+        
+        .qr-code-container {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: 
+                radial-gradient(circle at 30% 30%, #e94560 5%, transparent 5.5%),
+                radial-gradient(circle at 70% 30%, #e94560 5%, transparent 5.5%),
+                radial-gradient(circle at 30% 70%, #e94560 5%, transparent 5.5%),
+                radial-gradient(circle at 70% 70%, #e94560 5%, transparent 5.5%),
+                repeating-linear-gradient(45deg, transparent, transparent 10px, #f0f0f0 10px, #f0f0f0 11px),
+                #ffffff;
+            position: relative;
+        }
+        
+        .qr-code::before {
+            content: "ORIS";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 24px;
+            color: #0f3460;
+        }
+        
+        .info-section {
+            margin-bottom: 25px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #a9b7d6;
+        }
+        
+        .info-value {
+            font-weight: 500;
+            color: #ffffff;
+        }
+        
+        .copy-section {
+            background-color: rgba(15, 52, 96, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .copy-label {
+            font-size: 14px;
+            color: #a9b7d6;
+            margin-bottom: 5px;
+        }
+        
+        .copy-box {
+            display: flex;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .copy-text {
+            flex: 1;
+            padding: 12px 15px;
+            background-color: transparent;
+            border: none;
+            color: white;
+            font-size: 16px;
+            letter-spacing: 1px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .copy-btn {
+            background-color: #e94560;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background-color: #ff2e63;
+        }
+        
+        .copy-btn.copied {
+            background-color: #4CAF50;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+        }
+        
+        .instructions h3 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .instructions li::marker {
+            color: #e94560;
+            font-weight: bold;
+        }
+        
+        .footer {
+            background-color: rgba(15, 52, 96, 0.5);
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #a9b7d6;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .footer p {
+            margin-bottom: 10px;
+        }
+        
+        .footer strong {
+            color: #e94560;
+        }
+        
+        .navigation-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .dot.active {
+            background-color: #e94560;
+        }
+        
+        @media (max-width: 600px) {
+            .payment-card {
+                min-width: 280px;
+                padding: 20px;
+            }
+            
+            .qr-code {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .payment-card {
+                min-width: 260px;
+            }
+            
+            .qr-code {
+                width: 160px;
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="header">
+            <h1><i class="fas fa-lock"></i> MR INVISIBLE PAYMENT</h1>
+            <p>Market Place Belanja Aman & Terpercaya</p>
+        </div>
+        
+        <div class="scroll-container" id="scrollContainer">
+            <div class="payment-card">
+                <div class="payment-title">
+                    <i class="fas fa-qrcode"></i> DOWNLOAD ORIS
+                </div>
+                
+                <div class="qr-code-container">
+                    <div class="qr-code"></div>
+                </div>
+                
+                <div class="info-section">
+                    <div class="info-row">
+                        <span class="info-label">Kode Pembayaran:</span>
+                        <span class="info-value">0895323247676</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Atas Nama:</span>
+                        <span class="info-value">[*******]</span>
+                    </div>
+                </div>
+                
+                <div class="copy-section">
+                    <div class="copy-label">SALIN NOMOR PEMBAYARAN:</div>
+                    <div class="copy-box">
+                        <input type="text" class="copy-text" id="paymentNumber" value="0895323247676" readonly>
+                        <button class="copy-btn" id="copyBtn" data-clipboard-target="#paymentNumber">
+                            <i class="far fa-copy"></i> SALIN
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="payment-card">
+                <div class="payment-title">
+                    <i class="fas fa-list-ol"></i> TUTORIAL PEMBAYARAN
+                </div>
+                
+                <div class="instructions">
+                    <h3><i class="fas fa-graduation-cap"></i> Langkah-langkah Pembayaran:</h3>
+                    <ol>
+                        <li>Download ORIS diatas</li>
+                        <li>Scan QRIS menggunakan aplikasi uang digital</li>
+                        <li>Isi nominal pembayaran sesuai pesanan</li>
+                        <li>Tunggu sampai proses selesai</li>
+                        <li>Simpan bukti pembayaran</li>
+                        <li>Kirim bukti ke website INVISIBLE</li>
+                        <li>INVISIBLE akan mengirim data/barang ke Anda</li>
+                    </ol>
+                    
+                    <div class="copy-section">
+                        <div class="copy-label">SALIN TUTORIAL:</div>
+                        <div class="copy-box">
+                            <input type="text" class="copy-text" id="tutorialText" value="1. Download ORIS 2. Scan QRIS menggunakan aplikasi uang digital 3. Isi nominal pembayaran 4. Tunggu sampai selesai 5. Simpan bukti pembayaran 6. Kirim ke website INVISIBLE 7. INVISIBLE kirim data/barang ke Anda" readonly>
+                            <button class="copy-btn" id="copyTutorialBtn" data-clipboard-target="#tutorialText">
+                                <i class="far fa-copy"></i> SALIN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation-dots">
+            <div class="dot active" data-index="0"></div>
+            <div class="dot" data-index="1"></div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>COPYRIGHT PAYMENT INVISIBLE</strong></p>
+            <p>TERIMA KASIH SUDAH BERBELANJA DI MR INVISIBLE MARKET PLACE</p>
+            <p>Belanja lagi lain waktu <i class="fas fa-smile-wink"></i></p>
+        </div>
+    </div>
+
+    <script>
+        // Implementasi scroll horizontal dengan drag
+        const scrollContainer = document.getElementById('scrollContainer');
+        let isDragging = false;
+        let startX;
+        let scrollLeft;
+        
+        scrollContainer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            scrollContainer.classList.add('active');
+            startX = e.pageX - scrollContainer.offsetLeft;
+            scrollLeft = scrollContainer.scrollLeft;
+        });
+        
+        scrollContainer.addEventListener('mouseleave', () => {
+            isDragging = false;
+            scrollContainer.classList.remove('active');
+        });
+        
+        scrollContainer.addEventListener('mouseup', () => {
+            isDragging = false;
+            scrollContainer.classList.remove('active');
+        });
+        
+        scrollContainer.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            const x = e.pageX - scrollContainer.offsetLeft;
+            const walk = (x - startX) * 1.5; // Kecepatan scroll
+            scrollContainer.scrollLeft = scrollLeft - walk;
+            
+            // Update dot navigasi berdasarkan posisi scroll
+            updateNavigationDots();
+        });
+        
+        // Untuk touch devices
+        scrollContainer.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].pageX - scrollContainer.offsetLeft;
+            scrollLeft = scrollContainer.scrollLeft;
+        });
+        
+        scrollContainer.addEventListener('touchend', () => {
+            isDragging = false;
+            updateNavigationDots();
+        });
+        
+        scrollContainer.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const x = e.touches[0].pageX - scrollContainer.offsetLeft;
+            const walk = (x - startX) * 1.5;
+            scrollContainer.scrollLeft = scrollLeft - walk;
+        });
+        
+        // Fungsi untuk tombol salin
+        function setupCopyButtons() {
+            const copyBtns = document.querySelectorAll('.copy-btn');
+            
+            copyBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-clipboard-target');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    // Pilih teks di dalam input
+                    targetElement.select();
+                    targetElement.setSelectionRange(0, 99999); // Untuk mobile
+                    
+                    // Salin teks ke clipboard
+                    try {
+                        const successful = document.execCommand('copy');
+                        
+                        if (successful) {
+                            // Tampilkan feedback berhasil
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '<i class="fas fa-check"></i> TERSALIN';
+                            this.classList.add('copied');
+                            
+                            // Kembalikan teks tombol setelah 2 detik
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                                this.classList.remove('copied');
+                            }, 2000);
+                        }
+                    } catch (err) {
+                        console.error('Gagal menyalin teks: ', err);
+                    }
+                    
+                    // Hilangkan selection
+                    window.getSelection().removeAllRanges();
+                });
+            });
+        }
+        
+        // Navigasi dengan dots
+        function setupDotNavigation() {
+            const dots = document.querySelectorAll('.dot');
+            const cards = document.querySelectorAll('.payment-card');
+            
+            dots.forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    
+                    // Update dot aktif
+                    dots.forEach(d => d.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Scroll ke card yang sesuai
+                    const cardWidth = cards[0].offsetWidth + 15; // width + gap
+                    scrollContainer.scrollTo({
+                        left: index * cardWidth,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        }
+        
+        // Update dot navigasi berdasarkan posisi scroll
+        function updateNavigationDots() {
+            const dots = document.querySelectorAll('.dot');
+            const cards = document.querySelectorAll('.payment-card');
+            const cardWidth = cards[0].offsetWidth + 15;
+            
+            // Hitung card mana yang sedang terlihat
+            const scrollPosition = scrollContainer.scrollLeft;
+            const activeIndex = Math.round(scrollPosition / cardWidth);
+            
+            // Update dot aktif
+            dots.forEach((dot, index) => {
+                if (index === activeIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+        
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            setupCopyButtons();
+            setupDotNavigation();
+            
+            // Update dot navigasi saat scroll
+            scrollContainer.addEventListener('scroll', updateNavigationDots);
+        });
+    </script>
+</body>
+</html>
